@@ -47,7 +47,7 @@ body{overflow-x:clip;background:transparent}
 @keyframes barbreath{0%,100%{box-shadow:0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)}50%{box-shadow:0 0 14px color-mix(in srgb, var(--accent) 85%, transparent)}}
 @media (prefers-reduced-motion: reduce){.ember,.ring,.fab,.prog,.bar-fill{animation:none!important}}
 .app{position:relative;z-index:1;width:100%;max-width:640px;margin:0 auto;
-  padding:calc(var(--sat) + 18px) 22px calc(var(--sab) + 110px)}
+  padding:calc(var(--sat) + 18px) 22px calc(var(--sab) + 170px)}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea{font:inherit;font-size:max(16px,1em);color:var(--ink);background:transparent;border:0;outline:0;width:100%}
@@ -144,6 +144,72 @@ input,textarea{font:inherit;font-size:max(16px,1em);color:var(--ink);background:
   box-shadow:0 10px 34px -6px color-mix(in srgb, var(--accent) 75%, transparent),0 0 0 6px rgba(10,10,11,.6);
   animation:fabflame 5.8s ease-in-out infinite}
 .fab svg{width:26px;height:26px}
+.tabbar ~ .fab, .fab.lift{bottom:max(96px, calc(var(--sab) + 84px))}
+
+/* ── 分頁列 ── */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;
+  padding:8px 10px calc(var(--sab) + 8px);background:linear-gradient(transparent, rgba(10,10,11,.92) 30%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.tabbar .in{display:flex;width:100%;max-width:640px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:11px;letter-spacing:.2em;color:var(--faint)}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.on{color:var(--accent)}
+
+/* ── 試算 ── */
+.h-title{font-size:26px;font-weight:300;letter-spacing:.06em;margin:4px 0 6px}
+.h-sub{font-size:13px;color:var(--faint);letter-spacing:.08em;line-height:1.8}
+.cut{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.cut .tg{width:20px;height:20px;border-radius:50%;border:1px solid var(--ghost);flex:none;display:grid;place-items:center}
+.cut.on .tg{border-color:var(--accent)}
+.cut.on .tg::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.cut .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cut:not(.on) .nm,.cut:not(.on) .am{color:var(--faint)}
+.cut .x{color:var(--faint);width:28px;height:28px;display:grid;place-items:center;font-size:18px}
+.addcut{display:flex;gap:10px;align-items:center;margin-top:12px}
+.addcut input{border-bottom:1px solid var(--line);padding:9px 2px;font-size:16px}
+.addcut input.amt{width:96px;flex:none;text-align:right}
+.addcut button{flex:none;color:var(--accent);font-size:14px;letter-spacing:.15em;padding:8px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.chips button:active{border-color:var(--accent);color:var(--ink)}
+.vs{display:grid;grid-template-columns:auto 1fr 1fr;gap:0;font-size:13.5px}
+.vs div{padding:9px 0;border-bottom:1px solid var(--line);text-align:right}
+.vs div.k{text-align:left;color:var(--dim);font-size:12.5px;padding-right:10px}
+.vs div.h{color:var(--faint);font-size:11.5px;letter-spacing:.3em;border-bottom:1px solid var(--line)}
+.vs div.n2{color:var(--accent)}
+.gain{text-align:center;margin:18px 0 6px}
+.gain .k{font-size:11.5px;letter-spacing:.38em;color:var(--faint)}
+.gain .v{font-size:34px;font-weight:300;margin-top:6px;color:var(--accent)}
+.gain .d{font-size:12.5px;color:var(--faint);margin-top:6px}
+.tl{margin-top:16px}
+.tl .row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--dim)}
+.tl .row span:first-child{width:44px;flex:none}
+.tl .track{flex:1;height:8px;border-radius:99px;background:var(--ghost);overflow:hidden}
+.tl .fill{height:100%;border-radius:99px;background:var(--faint);transition:width .6s ease}
+.tl .fill.new{background:var(--accent);animation:barbreath 5.5s ease-in-out infinite}
+.tl .row span:last-child{width:70px;flex:none;text-align:right}
+table.sens{width:100%;border-collapse:collapse;font-size:13px}
+table.sens td{padding:8px 0;border-bottom:1px solid var(--line)}
+table.sens td:last-child{text-align:right;color:var(--accent)}
+table.sens td:nth-child(2){text-align:right;color:var(--dim)}
+
+/* ── 十件事 ── */
+.thing{display:flex;gap:14px;width:100%;text-align:left;padding:15px 4px;border-bottom:1px solid var(--line);align-items:flex-start}
+.thing:active{background:var(--card)}
+.thing .no{width:28px;flex:none;font-size:20px;font-weight:200;color:var(--accent);line-height:1.2;text-align:center}
+.thing.blank .no{color:var(--faint)}
+.thing .tx{flex:1;min-width:0}
+.thing .t{font-size:16px;line-height:1.5}
+.thing.blank .t{color:var(--faint);font-size:14px}
+.thing .p{font-size:13px;color:var(--dim);margin-top:3px;line-height:1.6;overflow-wrap:anywhere}
+.thing .c{font-size:12px;color:var(--faint);flex:none;margin-top:4px}
+.past{font-size:13px;color:var(--faint);padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.past b{font-weight:400;color:var(--dim)}
+.tbtns{display:flex;gap:10px;margin-top:22px}
+.tbtns .btn{margin-top:0;font-size:14px;letter-spacing:.15em;padding:12px}
+textarea.note2{border-bottom:1px solid var(--line);padding:12px 2px;font-size:16px;line-height:1.8;min-height:96px;resize:none}
+.setup-res{border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);border-radius:16px;padding:16px;margin-top:22px;text-align:center;background:color-mix(in srgb, var(--accent) 6%, transparent)}
+.setup-res .big{font-size:30px;font-weight:300;color:var(--accent);margin:6px 0}
+.setup-res .s{font-size:12.5px;color:var(--faint);line-height:1.9}
 
 /* ── 編輯 / 設定 ── */
 .bar2{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;
@@ -287,7 +353,7 @@ h2{font-size:12px;font-weight:400;letter-spacing:.4em;color:var(--faint);margin:
 
   <div class="month">每月紀錄</div>
   <div id="list"></div>
-  <button class="fab" id="b-new" aria-label="記錄本月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="fab lift" id="b-new" aria-label="記錄本月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </section>
 
 <!-- 編輯 -->
@@ -306,6 +372,91 @@ h2{font-size:12px;font-weight:400;letter-spacing:.4em;color:var(--faint);margin:
   <button class="del" id="b-del">刪除這筆</button>
 </section>
 
+
+<!-- 首次設定 -->
+<section id="v-setup" class="view" hidden>
+  <div class="stage" style="margin-top:10px">第一次設定</div>
+  <div class="h-title" style="text-align:center">先算出你的退休年</div>
+  <p class="h-sub" style="text-align:center">不用先決定幾歲退休，輸入收入和花費，<br>頁面會幫你換算還要幾年。</p>
+  <div class="frow"><label>每月收入<small>實際入帳金額</small></label><input id="u-income" inputmode="numeric" placeholder="例如 48000"><span class="u">元</span></div>
+  <div class="frow"><label>每月生活花費<small>你決定的新水準</small></label><input id="u-exp" inputmode="numeric"><span class="u">元</span></div>
+  <div class="frow"><label>目前淨資產<small>選填，存款＋投資－負債</small></label><input id="u-nw" inputmode="numeric" placeholder="0"><span class="u">元</span></div>
+  <div class="frow"><label>出生年<small>選填，用來換算年齡</small></label><input id="u-birth" inputmode="numeric" placeholder="例如 1990"><span class="u">年</span></div>
+  <div class="setup-res" id="u-res"></div>
+  <button class="btn" id="u-go">開始記錄</button>
+  <p class="note">報酬率預設為扣除通膨後的實質 5%、提領率 3.5%、緊急預備金 6 個月，之後都能在設定修改。</p>
+</section>
+
+<!-- 試算 -->
+<section id="v-sim" class="view" hidden>
+  <div class="top">
+    <div class="mini">試算</div>
+    <div class="icons">
+      <button class="ib" data-act="lock" aria-label="上鎖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>
+      <button class="ib" data-act="set" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    </div>
+  </div>
+  <div class="h-title">少花一點，早幾年</div>
+  <p class="h-sub">每月少花的錢會同時做兩件事：目標金額變低，每月可存變多。</p>
+
+  <div class="card">
+    <h4>想減少的開銷</h4>
+    <div id="cuts"></div>
+    <div class="addcut">
+      <input id="c-name" placeholder="例如：計程車改捷運">
+      <input id="c-amt" class="amt" inputmode="numeric" placeholder="每月">
+      <button id="c-add">加入</button>
+    </div>
+    <div class="chips" id="c-chips"></div>
+  </div>
+
+  <div class="card">
+    <h4>現在 vs 調整後</h4>
+    <div id="vs"></div>
+  </div>
+
+  <div class="card">
+    <h4>每月少花多少，會早多久</h4>
+    <div id="sens"></div>
+  </div>
+  <button class="btn ghost" id="c-apply">把調整後的花費設為新的月支出</button>
+</section>
+
+<!-- 十件事 -->
+<section id="v-ten" class="view" hidden>
+  <div class="top">
+    <div class="mini">十件事</div>
+    <div class="icons">
+      <button class="ib" data-act="lock" aria-label="上鎖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>
+      <button class="ib" data-act="set" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    </div>
+  </div>
+  <div class="h-title">我最喜愛做的十件事</div>
+  <p class="h-sub">存錢是為了把時間換回來，做這些事。<br>想法變了就換掉，換下來的會留在下面。</p>
+  <div id="things" style="margin-top:14px"></div>
+  <p class="hint" id="t-sum"></p>
+  <div class="month" id="past-h">換下來的事</div>
+  <div id="pasts"></div>
+</section>
+
+<!-- 編輯一件事 -->
+<section id="v-thing" class="view" hidden>
+  <div class="bar2">
+    <button class="back" id="t-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>返回</button>
+    <div class="status"><span id="t-no"></span></div>
+    <button class="done" id="t-done">完成</button>
+  </div>
+  <div class="frow"><label>這件事</label><input id="t-title" placeholder="例如：和喜歡的人去看展" style="text-align:left"></div>
+  <textarea class="note2" id="t-note" placeholder="為什麼它重要？做的時候是什麼感覺？"></textarea>
+  <div class="frow"><label>每月大約花費<small>選填</small></label><input id="t-cost" inputmode="numeric" placeholder="0"><span class="u">元</span></div>
+  <div class="tbtns">
+    <button class="btn ghost" id="t-up">往前移</button>
+    <button class="btn ghost" id="t-down">往後移</button>
+  </div>
+  <button class="btn ghost" id="t-swap">換掉這件，留下紀錄</button>
+  <button class="del" id="t-clear">清空這一格</button>
+</section>
+
 <!-- 設定 -->
 <section id="v-set" class="view" hidden>
   <div class="bar2" style="margin-bottom:6px">
@@ -314,16 +465,15 @@ h2{font-size:12px;font-weight:400;letter-spacing:.4em;color:var(--faint);margin:
   </div>
 
   <h2>目標</h2>
-  <div class="frow"><label>平常月支出</label><input id="s-exp" inputmode="numeric"><span class="u">元</span></div>
+  <div class="frow"><label>每月收入<small>實際入帳、扣完勞健保</small></label><input id="s-income" inputmode="numeric" placeholder="例如 48000"><span class="u">元</span></div>
+  <div class="frow"><label>每月生活花費</label><input id="s-exp" inputmode="numeric"><span class="u">元</span></div>
   <div class="frow"><label>提領率</label><input id="s-rate" inputmode="decimal"><span class="u">%</span></div>
   <div class="frow"><label>緊急預備金</label><input id="s-efm" inputmode="numeric"><span class="u">個月</span></div>
   <p class="calc" id="s-target"></p>
 
   <h2>推算假設</h2>
-  <div class="frow"><label>每月可存</label><input id="s-save" inputmode="numeric" placeholder="例如 15000"><span class="u">元</span></div>
   <div class="frow"><label>年化報酬率</label><input id="s-ret" inputmode="decimal"><span class="u">%</span></div>
-  <div class="frow"><label>出生年<small>用來算年齡與 Coast FIRE</small></label><input id="s-birth" inputmode="numeric" placeholder="例如 1990"><span class="u">年</span></div>
-  <div class="frow"><label>Coast 目標年齡<small>不再投入，靠複利長到目標</small></label><input id="s-coast" inputmode="numeric"><span class="u">歲</span></div>
+  <div class="frow"><label>出生年<small>選填，用來換算退休時幾歲</small></label><input id="s-birth" inputmode="numeric" placeholder="例如 1990"><span class="u">年</span></div>
   <p class="calc">報酬率建議填扣除通膨後的「實質」報酬（例如名目 7%、通膨 2% → 填 5%），這樣目標金額就能維持用今天的幣值計算。</p>
 
   <h2>重點色</h2>
@@ -350,10 +500,15 @@ h2{font-size:12px;font-weight:400;letter-spacing:.4em;color:var(--faint);margin:
     <button class="btn" id="b-lock2">立即上鎖</button>
   </div>
   <h2>關於</h2>
-  <p class="about">目標金額 ＝ 平常月支出 × 12 ÷ 提領率。淨資產先填滿緊急預備金，超過的部分才計入財務自由進度。<br>所有內容以 AES-256-GCM 加密，金鑰由你的密碼經 PBKDF2（60 萬次）推導，只存在這支手機的瀏覽器裡。這個頁面不會連到任何網路服務，也沒有追蹤。<br>瀏覽器資料可能因清除網站資料或換手機而消失，請定期匯出備份。<br>這裡的推算只是參考用的估計，不是財務建議。<br>內建字型：思源宋體（Noto Serif CJK TC，常用字子集），SIL Open Font License 1.1。</p>
+  <p class="about">目標金額 ＝ 每月生活花費 × 12 ÷ 提領率；每月可存 ＝ 收入 − 花費。淨資產先填滿緊急預備金，超過的部分才計入財務自由進度。<br>所有內容以 AES-256-GCM 加密，金鑰由你的密碼經 PBKDF2（60 萬次）推導，只存在這支手機的瀏覽器裡。這個頁面不會連到任何網路服務，也沒有追蹤。<br>瀏覽器資料可能因清除網站資料或換手機而消失，請定期匯出備份。<br>這裡的推算只是參考用的估計，不是財務建議。<br>內建字型：思源宋體（Noto Serif CJK TC，常用字子集），SIL Open Font License 1.1。</p>
 </section>
 
 </main>
+<nav class="tabbar" id="tabbar" hidden><div class="in">
+  <button data-tab="v-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>進度</button>
+  <button data-tab="v-sim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>試算</button>
+  <button data-tab="v-ten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>十件事</button>
+</div></nav>
 
 <div class="modal" id="modal" hidden>
   <div class="sheet">
@@ -378,7 +533,9 @@ const ACCENTS = [
   {n:'磷光', c:'#4fe3b6'}, {n:'冷焰', c:'#5aa9ff'}, {n:'紫煙', c:'#a98bff'}
 ];
 const AUTOLOCK = [{s:0,n:'立即'},{s:30,n:'30 秒'},{s:60,n:'1 分'},{s:300,n:'5 分'}];
-const DEFAULTS = {exp:47035, rate:3.5, efm:6, save:0, ret:5, birth:0, coast:60, autolock:30, range:'all'};
+const DEFAULTS = {exp:47035, income:0, rate:3.5, efm:6, ret:5, birth:0, autolock:30, range:'all', onboarded:false};
+const TABS = ['v-home','v-sim','v-ten'];
+let curTab = 'v-home', thingIdx = null;
 const RANGES = [{k:'12',n:'近 12 筆'},{k:'36',n:'近 36 筆'},{k:'all',n:'全部'}];
 
 const $ = s => document.querySelector(s);
@@ -437,7 +594,22 @@ function applyAccent(c) { document.documentElement.style.setProperty('--accent',
 try { applyAccent(localStorage.getItem(AKEY) || ACCENTS[0].c); } catch { applyAccent(ACCENTS[0].c); }
 
 /* ---------- 畫面切換 ---------- */
-function show(id) { document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== id); window.scrollTo(0, 0); }
+function show(id) {
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== id); window.scrollTo(0, 0);
+  const isTab = TABS.includes(id) && !!key;
+  $('#tabbar').hidden = !isTab;
+  if (isTab) { curTab = id; document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === id)); }
+}
+function normalize(d) {
+  d.snaps = d.snaps || []; d.cuts = d.cuts || []; d.past = d.past || [];
+  d.things = Array.isArray(d.things) ? d.things.slice(0, 10) : [];
+  while (d.things.length < 10) d.things.push(null);
+  const s = Object.assign({...DEFAULTS}, d.settings || {});
+  if (!n0(s.income) && n0(s.save) > 0) s.income = n0(s.exp) + n0(s.save);
+  delete s.save; delete s.coast;
+  if (d.snaps.length && !s.onboarded) s.onboarded = true;
+  d.settings = s; return d;
+}
 
 /* ---------- 上鎖 / 解鎖 ---------- */
 function initLock() {
@@ -455,7 +627,7 @@ $('#f-new').addEventListener('submit', async e => {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   key = await deriveKey(a, salt, ITER);
   meta = {salt: toB64(salt), iter: ITER};
-  data = {v:1, snaps:[], settings:{...DEFAULTS}};
+  data = normalize({v:1, snaps:[], settings:{...DEFAULTS}});
   await persist();
   $('#pw1').value = $('#pw2').value = '';
   btn.disabled = false; btn.textContent = '開始';
@@ -470,8 +642,7 @@ $('#f-old').addEventListener('submit', async e => {
   try {
     const k = await deriveKey($('#pw').value, fromB64(rec.salt), rec.iter);
     data = await decryptObj(k, rec.iv, rec.ct);
-    data.snaps = data.snaps || [];
-    data.settings = Object.assign({...DEFAULTS}, data.settings || {});
+    data = normalize(data);
     key = k; meta = {salt: rec.salt, iter: rec.iter};
     $('#pw').value = '';
     enter();
@@ -493,13 +664,25 @@ $('#b-forgot').onclick = async () => {
 };
 function enter() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  renderHome(); show('v-home'); resetIdle();
+  resetIdle();
+  if (!data.settings.onboarded) return openSetup();
+  renderHome(); show('v-home');
 }
+function go(tab) {
+  if (tab === 'v-home') renderHome(); else if (tab === 'v-sim') renderSim(); else if (tab === 'v-ten') renderTen();
+  show(tab);
+}
+$('#tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !key) return;
+  if (b.dataset.act === 'lock') lock(); else if (b.dataset.act === 'set') { renderSettings(); renderFontInfo(); show('v-set'); }
+});
 async function lock() {
   if (!key) return;
   await flush();
   key = null; data = null; meta = null; curId = null;
-  ['#list','#proj','#chart','#ms','#sum'].forEach(s => $(s).innerHTML = '');
+  ['#list','#proj','#chart','#ms','#sum','#cuts','#vs','#sens','#things','#pasts','#u-res'].forEach(s => $(s).innerHTML = '');
+  $('#tabbar').hidden = true;
   closeModal(null);
   initLock();
 }
@@ -519,49 +702,49 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => { flush(); });
 
 /* ---------- 計算 ---------- */
+// 依「月支出、月收入、目前淨資產」算出一條路徑：目標、預備金、每月可存、達成月數
+function plan(exp, income, nw) {
+  const st = data.settings;
+  const rate = n0(st.rate) / 100, efm = n0(st.efm), R = n0(st.ret) / 100;
+  const r = Math.pow(1 + R, 1/12) - 1;
+  const target = rate > 0 ? exp * 12 / rate : 0, ef = exp * efm, S = income - exp;
+  const months = income > 0 ? monthsTo(nw, S, r, b => b >= ef + target) : null;
+  const efm2 = nw >= ef ? 0 : (S > 0 ? Math.ceil((ef - nw) / S) : null);
+  return {exp, income, target, ef, S, months, efMonths: efm2};
+}
+function ageNow() { const b = n0(data.settings.birth); if (b < 1900) return null; const d = new Date(); return d.getFullYear() - b + d.getMonth() / 12; }
+const ageAt = m => { const a = ageNow(); return a === null || m === null ? '' : `${Math.floor(a + m / 12)} 歲`; };
+function whenTxt(m) {
+  if (m === null) return '目前存不到';
+  if (m === 0) return '已達成';
+  const a = ageAt(m);
+  return `${addMonths(m)}<br><span class="faint" style="font-size:11.5px">約 ${dur(m)}${a ? '，' + a : ''}</span>`;
+}
 function model() {
   const st = data.settings;
-  const exp = n0(st.exp), rate = n0(st.rate) / 100, efm = n0(st.efm);
-  const target = rate > 0 ? exp * 12 / rate : 0;
-  const ef = exp * efm;
+  const exp = n0(st.exp), income = n0(st.income), rate = n0(st.rate) / 100, efm = n0(st.efm);
   const snaps = sorted();
   const last = snaps[snaps.length - 1];
   const nw = last ? net(last) : 0;
-  const fiAssets = Math.max(0, nw - ef);
-  const efPct = ef > 0 ? Math.min(1, Math.max(0, nw) / ef) : 1;
-  const fiPct = target > 0 ? Math.min(1, fiAssets / target) : 0;
-  const R = n0(st.ret) / 100, S = n0(st.save);
-  const r = Math.pow(1 + R, 1/12) - 1;
-  const birth = n0(st.birth), coastAge = n0(st.coast) || 60;
-  const now = new Date();
-  const age = birth > 1900 ? now.getFullYear() - birth + now.getMonth() / 12 : null;
-  const yearsToCoast = age !== null ? coastAge - age : null;
-  const coastNeed = (yearsToCoast !== null && yearsToCoast > 0) ? target / Math.pow(1 + R, yearsToCoast) : null;
-  return {exp, rate, efm, target, ef, snaps, last, nw, fiAssets, efPct, fiPct, R, S, r, age, coastAge, yearsToCoast, coastNeed};
+  const P = plan(exp, income, nw);
+  const fiAssets = Math.max(0, nw - P.ef);
+  const efPct = P.ef > 0 ? Math.min(1, Math.max(0, nw) / P.ef) : 1;
+  const fiPct = P.target > 0 ? Math.min(1, fiAssets / P.target) : 0;
+  const R = n0(st.ret) / 100;
+  return {exp, income, rate, efm, target:P.target, ef:P.ef, S:P.S, P, snaps, last, nw, fiAssets, efPct, fiPct, R, r: Math.pow(1 + R, 1/12) - 1};
 }
-// 從現在開始逐月模擬：存款每月 +S，整體以月報酬 r 成長
+// 從現在開始逐月模擬：每月存入 S，整體以月報酬 r 成長
 function monthsTo(start, S, r, goalFn, cap = 1200) {
   if (goalFn(start, 0)) return 0;
-  if (S <= 0 && r <= 0) return null;
+  if (S <= 0 && (r <= 0 || start <= 0)) return null;
   let b = start;
   for (let m = 1; m <= cap; m++) { b = b * (1 + r) + S; if (goalFn(b, m)) return m; }
   return null;
 }
-function fireMonths(M, S) { return monthsTo(M.nw, S, M.r, b => b >= M.ef + M.target); }
-function efMonths(M) { if (M.nw >= M.ef) return 0; if (M.S <= 0) return null; return Math.ceil((M.ef - M.nw) / M.S); }
-function coastMonths(M) {
-  if (M.coastNeed === null) return null;
-  return monthsTo(M.nw, M.S, M.r, (b, m) => { const yl = M.yearsToCoast - m / 12; if (yl <= 0) return false; return b - M.ef >= M.target / Math.pow(1 + M.R, yl); }, Math.max(0, Math.floor(M.yearsToCoast * 12)));
-}
 function milestones(M) {
   const list = [{n:`緊急預備金 ${M.efm} 個月`, v:M.ef}];
-  if (M.coastNeed !== null) list.push({n:`Coast FIRE（${M.coastAge} 歲前不必再投入）`, v:M.ef + M.coastNeed, coast:true});
   [0.1, 0.25, 0.5, 0.75, 1].forEach(p => list.push({n: p === 1 ? '財務自由 100%' : `財務自由 ${p * 100}%`, v:M.ef + M.target * p}));
-  list.sort((a, b) => a.v - b.v);
-  for (const it of list) {
-    const hit = M.snaps.find(s => net(s) >= it.v);
-    it.hit = hit ? hit.ym : null;
-  }
+  for (const it of list) { const hit = M.snaps.find(s => net(s) >= it.v); it.hit = hit ? hit.ym : null; }
   return list;
 }
 
@@ -595,25 +778,19 @@ function renderProj(M) {
   const rows = [];
   const kv = (k, v) => `<div class="kv"><span class="k">${k}</span><span class="v num">${v}</span></div>`;
   rows.push(kv('目標金額', `${wan(M.target)}<br><span class="faint" style="font-size:11.5px">${yuan(M.exp)} × 12 ÷ ${(M.rate * 100).toFixed(1)}%</span>`));
-  if (M.S <= 0) {
-    $('#proj').innerHTML = rows.join('') + `<p class="hint">到設定填入「每月可存」，就能推算補滿預備金和達成財務自由的時間。</p>`;
+  if (!(M.income > 0)) {
+    $('#proj').innerHTML = rows.join('') + `<p class="hint">到設定填入「每月收入」，就能推算還要幾年。</p>`;
     return;
   }
-  const em = efMonths(M);
-  rows.push(kv('補滿預備金', em === 0 ? '已完成' : `${addMonths(em)}<br><span class="faint" style="font-size:11.5px">約 ${dur(em)}</span>`));
-  const fm = fireMonths(M, M.S);
-  const ageAt = m => M.age !== null ? `，${Math.floor(M.age + m / 12)} 歲` : '';
-  rows.push(kv('達成財務自由', fm === null ? '100 年內無法達成' : fm === 0 ? '已完成' : `${addMonths(fm)}<br><span class="faint" style="font-size:11.5px">約 ${dur(fm)}${ageAt(fm)}</span>`));
-  if (M.coastNeed !== null) {
-    const cm = coastMonths(M);
-    rows.push(kv(`Coast FIRE`, cm === null ? `照目前存法，${M.coastAge} 歲前達不到` : cm === 0 ? '已完成' : `${addMonths(cm)}<br><span class="faint" style="font-size:11.5px">約 ${dur(cm)}${ageAt(cm)}</span>`));
+  rows.push(kv('每月可存', `${yuan(M.S)}<br><span class="faint" style="font-size:11.5px">收入 ${yuan(M.income)} − 花費 ${yuan(M.exp)}</span>`));
+  rows.push(kv('補滿預備金', M.P.efMonths === null ? '目前存不到' : whenTxt(M.P.efMonths)));
+  rows.push(kv('達成財務自由', whenTxt(M.P.months)));
+  let hint = `年化實質報酬以 ${(M.R * 100).toFixed(1)}% 推算。`;
+  if (M.S <= 0) hint = `目前花費大於等於收入，每月存不到錢。到「試算」看看少花哪些可以翻正。`;
+  else if (M.P.months) {
+    const p2 = plan(M.exp - 5000, M.income, M.nw);
+    if (p2.months !== null && M.P.months - p2.months > 0) hint += `<br>每月少花 5,000，可以提早 <b>${dur(M.P.months - p2.months)}</b>。`;
   }
-  let hint = `以每月存 ${yuan(M.S)}、年化報酬 ${(M.R * 100).toFixed(1)}% 推算。`;
-  if (fm) {
-    const fm2 = fireMonths(M, M.S + 5000);
-    if (fm2 !== null) hint += `<br>每月多存 5,000，可以提早 <b>${dur(fm - fm2)}</b>。`;
-  }
-  hint += `<br>月支出每少 1,000，目標就少 <b>${wan(12000 / M.rate)}</b>。`;
   $('#proj').innerHTML = rows.join('') + `<p class="hint">${hint}</p>`;
 }
 function renderChart(M) {
@@ -708,7 +885,7 @@ $('#e-month').addEventListener('change', ev => {
   if (dup) { toast(`${ymLabel(v)} 已經有紀錄`); ev.target.value = cur().ym; return; }
   touch(s => s.ym = v);
 });
-async function backHome() { curId = null; await flush(); renderHome(); show('v-home'); }
+async function backHome() { curId = null; await flush(); go('v-home'); }
 $('#b-back').onclick = backHome;
 $('#b-done').onclick = backHome;
 $('#b-del').onclick = async () => {
@@ -718,12 +895,150 @@ $('#b-del').onclick = async () => {
   scheduleSave(); await flush(); renderHome(); show('v-home'); toast('已刪除');
 };
 
+
+/* ---------- 首次設定 ---------- */
+function openSetup() {
+  const st = data.settings;
+  $('#u-income').value = st.income ? yuan(st.income) : '';
+  $('#u-exp').value = yuan(st.exp || DEFAULTS.exp);
+  $('#u-nw').value = ''; $('#u-birth').value = st.birth ? String(st.birth) : '';
+  renderSetup(); show('v-setup');
+}
+function renderSetup() {
+  const inc = n0($('#u-income').value), exp = n0($('#u-exp').value), nw = n0($('#u-nw').value), birth = n0($('#u-birth').value);
+  const prevB = data.settings.birth; data.settings.birth = birth;
+  if (!(inc > 0) || !(exp > 0)) { $('#u-res').innerHTML = `<div class="s">填入每月收入和花費，這裡會出現你的退休年。</div>`; data.settings.birth = prevB; return; }
+  const P = plan(exp, inc, nw);
+  let big, sub;
+  if (P.months === null) { big = '目前存不到'; sub = `花費 ${yuan(exp)} 已經高於或等於收入 ${yuan(inc)}`; }
+  else if (P.months === 0) { big = '已經達成'; sub = ''; }
+  else { const a = ageAt(P.months); big = `${dur(P.months)}後`; sub = `約 ${addMonths(P.months)}${a ? '，' + a : ''}`; }
+  $('#u-res').innerHTML = `<div class="s">達成財務自由</div><div class="big num">${big}</div><div class="s">${sub}<br>目標 ${wan(P.target)} · 預備金 ${wan(P.ef)} · 每月可存 ${yuan(P.S)}</div>`;
+  data.settings.birth = prevB;
+}
+['u-income','u-exp','u-nw','u-birth'].forEach(id => {
+  const el = $('#' + id);
+  el.addEventListener('input', renderSetup);
+  if (id !== 'u-birth') el.addEventListener('blur', () => { if (el.value.trim()) el.value = yuan(n0(el.value)); });
+});
+$('#u-go').onclick = async () => {
+  const inc = n0($('#u-income').value), exp = n0($('#u-exp').value), nw = n0($('#u-nw').value), birth = n0($('#u-birth').value);
+  if (!(exp > 0)) return toast('先填每月生活花費');
+  Object.assign(data.settings, {income: inc, exp, birth, onboarded: true});
+  if ($('#u-nw').value.trim() && !data.snaps.some(s => s.ym === thisMonth())) data.snaps.push({id: uid(), ym: thisMonth(), cash: String(nw), inv: '', debt: '', note: '初始淨資產', updated: Date.now()});
+  scheduleSave(); await flush(); go('v-home');
+};
+
+/* ---------- 試算 ---------- */
+const CHIPS = [1000, 3000, 5000, 10000];
+function cutTotal() { return data.cuts.filter(c => c.on).reduce((s, c) => s + n0(c.amt), 0); }
+function renderSim() {
+  const M = model();
+  $('#cuts').innerHTML = data.cuts.length ? data.cuts.map(c => `<div class="cut${c.on ? ' on' : ''}" data-id="${c.id}"><button class="tg" data-k="tg" aria-label="切換"></button><span class="nm">${esc(c.name)}</span><span class="am num">－${yuan(n0(c.amt))}</span><button class="x" data-k="x" aria-label="刪除">×</button></div>`).join('')
+    : `<p class="hint" style="margin-top:0">列出你想調整的開銷和每月可以少花的金額。點左邊的圓點可以暫時不算這一項。</p>`;
+  $('#c-chips').innerHTML = CHIPS.map(v => `<button data-v="${v}">每月少花 ${yuan(v)}</button>`).join('');
+  const C = cutTotal();
+  if (!(M.income > 0)) { $('#vs').innerHTML = `<p class="hint" style="margin-top:0">到設定填入「每月收入」才能比較。</p>`; $('#sens').innerHTML = ''; return; }
+  const A = M.P, B = plan(M.exp - C, M.income, M.nw);
+  const row = (k, a, b) => `<div class="k">${k}</div><div class="num">${a}</div><div class="num n2">${b}</div>`;
+  const m2 = m => m === null ? '存不到' : m === 0 ? '已達成' : dur(m);
+  let gain = '';
+  if (C > 0 && A.months !== null && B.months !== null) gain = `<div class="gain"><div class="k">提早</div><div class="v num">${dur(A.months - B.months)}</div><div class="d">從 ${addMonths(A.months)} 提前到 ${addMonths(B.months)}${ageAt(B.months) ? '，' + ageAt(A.months) + ' → ' + ageAt(B.months) : ''}</div></div>`;
+  else if (C > 0 && A.months === null && B.months !== null) gain = `<div class="gain"><div class="k">從存不到，變成</div><div class="v num">${dur(B.months)}</div><div class="d">${addMonths(B.months)}${ageAt(B.months) ? '，' + ageAt(B.months) : ''}</div></div>`;
+  else if (C === 0) gain = `<p class="hint" style="text-align:center">在上面加入想減少的開銷，這裡會出現對比。</p>`;
+  const mx = Math.max(A.months || 0, B.months || 0, 1);
+  const tl = (C > 0 && A.months !== null && B.months !== null) ? `<div class="tl"><div class="row"><span>現在</span><div class="track"><div class="fill" style="width:${A.months / mx * 100}%"></div></div><span class="num">${(A.months / 12).toFixed(1)} 年</span></div><div class="row"><span>調整後</span><div class="track"><div class="fill new" style="width:${B.months / mx * 100}%"></div></div><span class="num">${(B.months / 12).toFixed(1)} 年</span></div></div>` : '';
+  $('#vs').innerHTML = `<div class="vs">
+    <div class="h"></div><div class="h">現在</div><div class="h">調整後</div>
+    ${row('每月花費', yuan(A.exp), yuan(B.exp))}
+    ${row('每月可存', yuan(A.S), yuan(B.S))}
+    ${row('目標金額', wan(A.target), wan(B.target))}
+    ${row('預備金', wan(A.ef), wan(B.ef))}
+    ${row('需要時間', m2(A.months), m2(B.months))}
+    ${ageNow() !== null ? row('達成年齡', A.months === null ? '—' : ageAt(A.months), B.months === null ? '—' : ageAt(B.months)) : ''}
+  </div>${gain}${tl}`;
+  const steps = [1000, 3000, 5000, 8000, 10000, 15000, 20000].filter(v => v < M.exp);
+  $('#sens').innerHTML = `<table class="sens">${steps.map(v => { const p = plan(M.exp - v, M.income, M.nw); const d = (A.months !== null && p.months !== null) ? A.months - p.months : null; return `<tr><td>每月少花 ${yuan(v)}</td><td class="num">${p.months === null ? '存不到' : dur(p.months)}</td><td class="num">${d === null ? (p.months !== null ? '可以達成' : '—') : '提早 ' + dur(d)}</td></tr>`; }).join('')}</table>
+    <p class="hint">以收入 ${yuan(M.income)}、目前淨資產 ${wan(M.nw)}、實質報酬 ${(M.R * 100).toFixed(1)}% 推算。</p>`;
+  $('#c-apply').hidden = C === 0;
+}
+function addCut(name, amt) {
+  if (!(amt > 0)) return toast('填入每月少花的金額');
+  data.cuts.push({id: uid(), name: name || `每月少花 ${yuan(amt)}`, amt, on: true});
+  scheduleSave(); renderSim();
+}
+$('#c-add').onclick = () => { addCut($('#c-name').value.trim().slice(0, 30), n0($('#c-amt').value)); $('#c-name').value = $('#c-amt').value = ''; };
+$('#c-chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) addCut('', Number(b.dataset.v)); });
+$('#cuts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const row = b.closest('.cut'), c = data.cuts.find(x => x.id === row.dataset.id); if (!c) return;
+  if (b.dataset.k === 'tg') c.on = !c.on; else data.cuts = data.cuts.filter(x => x !== c);
+  scheduleSave(); renderSim();
+});
+$('#c-apply').onclick = async () => {
+  const C = cutTotal(), M = model(); if (!C) return;
+  const r = await modal({title:'設為新的月支出？', text:`每月生活花費會從 ${yuan(M.exp)} 改成 ${yuan(M.exp - C)}，首頁的目標和預估會一起更新。\n減少項目的清單會保留，但會全部改成不計入，避免重複扣。`, ok:'設定'});
+  if (r === null) return;
+  data.settings.exp = M.exp - C; data.cuts.forEach(c => c.on = false);
+  scheduleSave(); await flush(); renderSim(); toast('已更新月支出');
+};
+
+/* ---------- 十件事 ---------- */
+function renderTen() {
+  $('#things').innerHTML = data.things.map((th, i) => th && th.title
+    ? `<button class="thing" data-i="${i}"><div class="no num">${i + 1}</div><div class="tx"><div class="t">${esc(th.title)}</div>${th.note ? `<div class="p">${esc(th.note)}</div>` : ''}</div>${n0(th.cost) ? `<div class="c num">${yuan(n0(th.cost))}/月</div>` : ''}</button>`
+    : `<button class="thing blank" data-i="${i}"><div class="no num">${i + 1}</div><div class="tx"><div class="t">還空著，點一下寫下來</div></div></button>`).join('');
+  const filled = data.things.filter(x => x && x.title), cost = filled.reduce((s, x) => s + n0(x.cost), 0);
+  $('#t-sum').innerHTML = filled.length ? `已寫下 ${filled.length} 件${cost ? `，這些事每月大約花 <b>${yuan(cost)}</b>：這是值得保留的花費` : ''}。` : '';
+  $('#past-h').hidden = !data.past.length;
+  $('#pasts').innerHTML = [...data.past].reverse().map(p => `<div class="past"><b>${esc(p.title)}</b><span class="num">${p.from ? p.from.replace('-', '.') + ' – ' : ''}${p.to.replace('-', '.')}</span></div>`).join('');
+}
+$('#things').addEventListener('click', e => { const b = e.target.closest('.thing'); if (b) openThing(Number(b.dataset.i)); });
+function openThing(i) {
+  thingIdx = i; const th = data.things[i] || {};
+  $('#t-no').textContent = `第 ${i + 1} 件`;
+  $('#t-title').value = th.title || ''; $('#t-note').value = th.note || ''; $('#t-cost').value = n0(th.cost) ? yuan(n0(th.cost)) : '';
+  $('#t-up').disabled = i === 0; $('#t-down').disabled = i === 9;
+  $('#t-swap').hidden = $('#t-clear').hidden = !th.title;
+  show('v-thing');
+}
+function saveThing() {
+  if (thingIdx === null) return;
+  const title = $('#t-title').value.trim().slice(0, 40);
+  const old = data.things[thingIdx];
+  if (!title) { data.things[thingIdx] = null; return; }
+  data.things[thingIdx] = {title, note: $('#t-note').value.trim().slice(0, 300), cost: n0($('#t-cost').value), since: (old && old.since) || thisMonth()};
+}
+async function backTen() { saveThing(); thingIdx = null; scheduleSave(); await flush(); go('v-ten'); }
+$('#t-back').onclick = backTen; $('#t-done').onclick = backTen;
+$('#t-cost').addEventListener('blur', ev => { if (ev.target.value.trim()) ev.target.value = yuan(n0(ev.target.value)); });
+function moveThing(d) {
+  saveThing(); const j = thingIdx + d; if (j < 0 || j > 9) return;
+  [data.things[thingIdx], data.things[j]] = [data.things[j], data.things[thingIdx]];
+  scheduleSave(); openThing(j); toast(`移到第 ${j + 1} 件`);
+}
+$('#t-up').onclick = () => moveThing(-1);
+$('#t-down').onclick = () => moveThing(1);
+$('#t-swap').onclick = async () => {
+  saveThing(); const th = data.things[thingIdx]; if (!th) return;
+  const r = await modal({title:'換掉這件事？', text:`「${th.title}」會移到「換下來的事」，這一格空出來給新的事。`, ok:'換掉'});
+  if (r === null) return;
+  data.past.push({title: th.title, note: th.note, from: th.since || '', to: thisMonth()});
+  data.things[thingIdx] = null; scheduleSave(); openThing(thingIdx); $('#t-title').focus();
+};
+$('#t-clear').onclick = async () => {
+  const r = await modal({title:'清空這一格？', text:'不會留下紀錄。想保留紀錄，請改用「換掉這件」。', ok:'清空', danger:true});
+  if (r === null) return;
+  data.things[thingIdx] = null; $('#t-title').value = $('#t-note').value = $('#t-cost').value = ''; thingIdx = null;
+  scheduleSave(); await flush(); go('v-ten');
+};
+
 /* ---------- 設定 ---------- */
-const SF = [['s-exp','exp',false],['s-rate','rate',true],['s-efm','efm',false],['s-save','save',false],['s-ret','ret',true],['s-birth','birth',false],['s-coast','coast',false]];
+const SF = [['s-income','income',false],['s-exp','exp',false],['s-rate','rate',true],['s-efm','efm',false],['s-ret','ret',true],['s-birth','birth',false]];
 function renderTarget() {
   const st = data.settings, rate = n0(st.rate) / 100;
   const t = rate > 0 ? n0(st.exp) * 12 / rate : 0;
-  $('#s-target').innerHTML = `財務自由目標 <b>${wan(t)}</b>（${yuan(n0(st.exp))} × 12 ÷ ${n0(st.rate)}%）<br>緊急預備金 <b>${wan(n0(st.exp) * n0(st.efm))}</b>（${n0(st.efm)} 個月）<br>預設月支出 47,035 元是 2022–2025 年的月平均。`;
+  $('#s-target').innerHTML = `財務自由目標 <b>${wan(t)}</b>（${yuan(n0(st.exp))} × 12 ÷ ${n0(st.rate)}%）<br>緊急預備金 <b>${wan(n0(st.exp) * n0(st.efm))}</b>（${n0(st.efm)} 個月）<br>每月可存 <b>${yuan(n0(st.income) - n0(st.exp))}</b>（收入 − 花費）`;
 }
 function renderSettings() {
   const st = data.settings;
@@ -745,7 +1060,7 @@ $('#b-back2').onclick = async () => {
   const st = data.settings;
   if (!(n0(st.exp) > 0)) st.exp = DEFAULTS.exp;
   if (!(n0(st.rate) > 0)) st.rate = DEFAULTS.rate;
-  await flush(); renderHome(); show('v-home');
+  await flush(); go(curTab);
 };
 $('#swatches').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; try { localStorage.setItem(AKEY, b.dataset.c); } catch {} applyAccent(b.dataset.c); renderSettings(); });
 $('#autolock').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; data.settings.autolock = Number(b.dataset.s); scheduleSave(); renderSettings(); });
@@ -785,6 +1100,8 @@ $('#file').addEventListener('change', async ev => {
     if (!ex) { map.set(s.ym, s); add++; } else if ((s.updated || 0) > (ex.updated || 0)) { map.set(s.ym, s); upd++; }
   }
   data.snaps = [...map.values()];
+  if (imported.things && !data.things.some(x => x && x.title)) { data.things = normalize({things: imported.things}).things; data.past = imported.past || data.past; }
+  if (imported.cuts && !data.cuts.length) data.cuts = imported.cuts;
   if (!data.snaps.length || add + upd === 0) {}
   scheduleSave(); await flush(); renderSettings();
   toast(`新增 ${add} 筆，更新 ${upd} 筆`);
