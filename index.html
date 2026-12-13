@@ -252,6 +252,7 @@ h2{font-size:12px;font-weight:400;letter-spacing:.4em;color:var(--faint);margin:
 .sheet p{margin:0 0 6px;font-size:13.5px;line-height:1.85;color:var(--dim);white-space:pre-line}
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 100px);transform:translateX(-50%);z-index:30;background:#18181b;border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-size:13px;letter-spacing:.1em;color:var(--ink);transition:opacity .3s;white-space:nowrap}
 #curtain{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center}
+.fsec{margin:22px 4px 4px;font-size:13px;color:var(--accent);letter-spacing:.08em}.fsec small{display:block;margin-top:3px;font-size:11.5px;color:var(--dim);letter-spacing:0}
 </style>
 </head>
 <body>
@@ -367,8 +368,12 @@ h2{font-size:12px;font-weight:400;letter-spacing:.4em;color:var(--faint);margin:
   <div class="frow"><label>存款<small>銀行、現金</small></label><input id="e-cash" inputmode="numeric" placeholder="0"><span class="u">元</span></div>
   <div class="frow"><label>投資市值<small>股票、ETF、基金</small></label><input id="e-inv" inputmode="numeric" placeholder="0"><span class="u">元</span></div>
   <div class="frow"><label>負債<small>信用卡分期、借款</small></label><input id="e-debt" inputmode="numeric" placeholder="0"><span class="u">元</span></div>
+  <p class="fsec">這個月的進出<small>從 MOZE 抄月總額，填滿 3 個月後首頁改用實際平均推算</small></p>
+  <div class="frow"><label>薪水<small>實際入帳</small></label><input id="e-salary" inputmode="numeric" placeholder="例如 50000"><span class="u">元</span></div>
+  <div class="frow"><label>接案淨收入<small>扣掉事業成本後</small></label><input id="e-side" inputmode="numeric" placeholder="沒有就留白"><span class="u">元</span></div>
+  <div class="frow"><label>實際花費<small>生活支出，不含事業</small></label><input id="e-spent" inputmode="numeric" placeholder="例如 43000"><span class="u">元</span></div>
   <div class="frow"><label>備註</label><input id="e-note" placeholder="可留白" style="text-align:left"></div>
-  <div class="netbox"><div class="k">淨資產</div><div class="v num" id="e-net">0</div><div class="d" id="e-delta"></div></div>
+  <div class="netbox"><div class="k">淨資產</div><div class="v num" id="e-net">0</div><div class="d" id="e-delta"></div><div class="d" id="e-flow"></div><div class="d" id="e-goal"></div></div>
   <button class="del" id="b-del">刪除這筆</button>
 </section>
 
@@ -419,7 +424,8 @@ h2{font-size:12px;font-weight:400;letter-spacing:.4em;color:var(--faint);margin:
     <h4>每月少花多少，會早多久</h4>
     <div id="sens"></div>
   </div>
-  <button class="btn ghost" id="c-apply">把調整後的花費設為新的月支出</button>
+  <button class="btn ghost" id="c-apply">設為下個月的花費目標</button>
+  <p class="hint" id="c-goal" style="text-align:center"></p>
 </section>
 
 <!-- 十件事 -->
@@ -549,6 +555,8 @@ const fromB64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
 const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
+const nextMonth = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
+const mLabel = ym => `${Number(ym.slice(5))} 月`;
 const uid = () => toB64(crypto.getRandomValues(new Uint8Array(9))).replace(/[+/=]/g, '');
 const fmtTime = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const n0 = v => { const x = Number(String(v ?? '').replace(/[,\s]/g, '')); return isFinite(x) ? x : 0; };
@@ -601,7 +609,7 @@ function show(id) {
   if (isTab) { curTab = id; document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === id)); }
 }
 function normalize(d) {
-  d.snaps = d.snaps || []; d.cuts = d.cuts || []; d.past = d.past || [];
+  d.snaps = d.snaps || []; d.cuts = d.cuts || []; d.past = d.past || []; d.goals = d.goals || {};
   d.things = Array.isArray(d.things) ? d.things.slice(0, 10) : [];
   while (d.things.length < 10) d.things.push(null);
   const s = Object.assign({...DEFAULTS}, d.settings || {});
@@ -703,15 +711,24 @@ window.addEventListener('pagehide', () => { flush(); });
 
 /* ---------- 計算 ---------- */
 // 依「月支出、月收入、目前淨資產」算出一條路徑：目標、預備金、每月可存、達成月數
-function plan(exp, income, nw) {
+function plan(exp, income, nw, spend = exp) {
   const st = data.settings;
   const rate = n0(st.rate) / 100, efm = n0(st.efm), R = n0(st.ret) / 100;
   const r = Math.pow(1 + R, 1/12) - 1;
-  const target = rate > 0 ? exp * 12 / rate : 0, ef = exp * efm, S = income - exp;
+  const target = rate > 0 ? exp * 12 / rate : 0, ef = exp * efm, S = income - spend;
   const months = income > 0 ? monthsTo(nw, S, r, b => b >= ef + target) : null;
   const efm2 = nw >= ef ? 0 : (S > 0 ? Math.ceil((ef - nw) / S) : null);
-  return {exp, income, target, ef, S, months, efMonths: efm2};
+  return {exp, income, spend, target, ef, S, months, efMonths: efm2};
 }
+// 近 6 個月有填收入和花費的紀錄；滿 3 筆才採用
+const inc0 = s => n0(s.salary) + n0(s.side);
+function actuals() {
+  const rows = sorted().filter(s => inc0(s) > 0 && n0(s.spent) > 0).slice(-6);
+  if (rows.length < 3) return {n: rows.length, use: false};
+  const avg = f => Math.round(rows.reduce((a, s) => a + f(s), 0) / rows.length);
+  return {n: rows.length, use: true, inc: avg(inc0), sal: avg(s => n0(s.salary)), side: avg(s => n0(s.side)), spent: avg(s => n0(s.spent))};
+}
+const planCut = (M, c) => plan(M.exp - c, M.income, M.nw, M.spend - c);
 function ageNow() { const b = n0(data.settings.birth); if (b < 1900) return null; const d = new Date(); return d.getFullYear() - b + d.getMonth() / 12; }
 const ageAt = m => { const a = ageNow(); return a === null || m === null ? '' : `${Math.floor(a + m / 12)} 歲`; };
 function whenTxt(m) {
@@ -726,12 +743,14 @@ function model() {
   const snaps = sorted();
   const last = snaps[snaps.length - 1];
   const nw = last ? net(last) : 0;
-  const P = plan(exp, income, nw);
+  const A = actuals();
+  const inc = A.use ? A.inc : income, spend = A.use ? A.spent : exp;
+  const P = plan(exp, inc, nw, spend);
   const fiAssets = Math.max(0, nw - P.ef);
   const efPct = P.ef > 0 ? Math.min(1, Math.max(0, nw) / P.ef) : 1;
   const fiPct = P.target > 0 ? Math.min(1, fiAssets / P.target) : 0;
   const R = n0(st.ret) / 100;
-  return {exp, income, rate, efm, target:P.target, ef:P.ef, S:P.S, P, snaps, last, nw, fiAssets, efPct, fiPct, R, r: Math.pow(1 + R, 1/12) - 1};
+  return {exp, income: inc, spend, A, rate, efm, target:P.target, ef:P.ef, S:P.S, P, snaps, last, nw, fiAssets, efPct, fiPct, R, r: Math.pow(1 + R, 1/12) - 1};
 }
 // 從現在開始逐月模擬：每月存入 S，整體以月報酬 r 成長
 function monthsTo(start, S, r, goalFn, cap = 1200) {
@@ -782,13 +801,29 @@ function renderProj(M) {
     $('#proj').innerHTML = rows.join('') + `<p class="hint">到設定填入「每月收入」，就能推算還要幾年。</p>`;
     return;
   }
-  rows.push(kv('每月可存', `${yuan(M.S)}<br><span class="faint" style="font-size:11.5px">收入 ${yuan(M.income)} − 花費 ${yuan(M.exp)}</span>`));
+  if (M.A.use) {
+    rows.push(kv(`近 ${M.A.n} 個月平均`, `存 ${yuan(M.S)}<br><span class="faint" style="font-size:11.5px">收入 ${yuan(M.A.inc)} − 花費 ${yuan(M.A.spent)}</span>`));
+  } else {
+    rows.push(kv('每月可存', `${yuan(M.S)}<br><span class="faint" style="font-size:11.5px">收入 ${yuan(M.income)} − 花費 ${yuan(M.exp)}（設定值）</span>`));
+  }
   rows.push(kv('補滿預備金', M.P.efMonths === null ? '目前存不到' : whenTxt(M.P.efMonths)));
   rows.push(kv('達成財務自由', whenTxt(M.P.months)));
-  let hint = `年化實質報酬以 ${(M.R * 100).toFixed(1)}% 推算。`;
+  if (M.A.use && M.A.side > 0) {
+    const pc = plan(M.exp, M.A.sal, M.nw, M.spend);
+    rows.push(kv('只算薪水（保守）', pc.months === null ? `目前存不到<br><span class="faint" style="font-size:11.5px">每月 ${pc.S < 0 ? '－' + yuan(-pc.S) : yuan(pc.S)}，進度靠接案撐著</span>` : whenTxt(pc.months)));
+  }
+  for (const ym of [thisMonth(), nextMonth()]) {
+    const g = data.goals[ym]; if (!g) continue;
+    const pg = plan(g.exp, M.income, M.nw, Math.min(M.spend, g.exp));
+    const gain = (M.P.months !== null && pg.months !== null && M.P.months > pg.months) ? `<br><span class="faint" style="font-size:11.5px">做到並維持，可提早 ${dur(M.P.months - pg.months)}</span>` : '';
+    const snap = data.snaps.find(s => s.ym === ym), sp = snap && n0(snap.spent);
+    const st = sp ? (sp <= g.exp ? `<br><span class="up" style="font-size:11.5px">實際 ${yuan(sp)}，達成</span>` : `<br><span class="faint" style="font-size:11.5px">實際 ${yuan(sp)}，超出 ${yuan(sp - g.exp)}</span>`) : '';
+    rows.push(kv(`${mLabel(ym)}花費目標`, `≤ ${yuan(g.exp)}${st || gain}`));
+  }
+  let hint = `年化實質報酬以 ${(M.R * 100).toFixed(1)}% 推算。` + (M.A.use ? '' : `<br>每月紀錄填滿 ${3 - M.A.n} 個月的收入和花費後，改用實際平均推算。`);
   if (M.S <= 0) hint = `目前花費大於等於收入，每月存不到錢。到「試算」看看少花哪些可以翻正。`;
   else if (M.P.months) {
-    const p2 = plan(M.exp - 5000, M.income, M.nw);
+    const p2 = planCut(M, 5000);
     if (p2.months !== null && M.P.months - p2.months > 0) hint += `<br>每月少花 5,000，可以提早 <b>${dur(M.P.months - p2.months)}</b>。`;
   }
   $('#proj').innerHTML = rows.join('') + `<p class="hint">${hint}</p>`;
@@ -840,7 +875,7 @@ function renderList(M) {
     const prev = rev[i + 1], v = net(s), d = prev ? v - net(prev) : null;
     return `<button class="entry" data-id="${s.id}">
       <div class="day"><div class="n num">${Number(s.ym.slice(5))} 月</div><div class="w">${s.ym.slice(0,4)}</div></div>
-      <div class="tx"><div class="t num">${wan(v)}</div><div class="p num">${d === null ? '第一筆' : (d >= 0 ? `<span class="up">＋${wan(d)}</span>` : `－${wan(-d)}`)}${s.note ? ' · ' + esc(s.note) : ''}</div></div>
+      <div class="tx"><div class="t num">${wan(v)}</div><div class="p num">${d === null ? '第一筆' : (d >= 0 ? `<span class="up">＋${wan(d)}</span>` : `－${wan(-d)}`)}${inc0(s) && n0(s.spent) ? ` · 存 ${inc0(s) - n0(s.spent) >= 0 ? yuan(inc0(s) - n0(s.spent)) : '－' + yuan(n0(s.spent) - inc0(s))}` : ''}${(() => { const g = data.goals[s.ym], sp = n0(s.spent); return g && sp ? (sp <= g.exp ? ' · <span class="up">花費達標</span>' : ' · 花費超標') : ''; })()}${s.note ? ' · ' + esc(s.note) : ''}</div></div>
     </button>`;
   }).join('');
 }
@@ -853,7 +888,7 @@ $('#b-new').onclick = $('#b-new2').onclick = () => {
   const ex = data.snaps.find(s => s.ym === ym);
   if (ex) return openSnap(ex.id);
   const prev = sorted().slice(-1)[0];
-  const s = {id: uid(), ym, cash: prev ? prev.cash : '', inv: prev ? prev.inv : '', debt: prev ? prev.debt : '', note:'', updated: Date.now()};
+  const s = {id: uid(), ym, cash: prev ? prev.cash : '', inv: prev ? prev.inv : '', debt: prev ? prev.debt : '', salary: prev ? (prev.salary || '') : '', side:'', spent:'', note:'', updated: Date.now()};
   data.snaps.push(s); openSnap(s.id, true);
 };
 
@@ -864,16 +899,20 @@ function paintNet() {
   const s = cur(); if (!s) return;
   const v = net(s); $('#e-net').textContent = yuan(v) + ' 元';
   const prev = sorted().filter(x => x.ym < s.ym).slice(-1)[0];
+  const g = data.goals[s.ym], sp = n0(s.spent);
+  $('#e-goal').innerHTML = g ? (sp ? (sp <= g.exp ? `<span class="up">花費目標 ${yuan(g.exp)}：達成，少花 ${yuan(g.exp - sp)}</span>` : `花費目標 ${yuan(g.exp)}：超出 ${yuan(sp - g.exp)}`) : `這個月的花費目標：${yuan(g.exp)}`) : '';
+  const inc = inc0(s);
+  $('#e-flow').innerHTML = inc && sp ? `這個月存下 ${inc - sp >= 0 ? '<span class="up">' + yuan(inc - sp) + '</span>' : '－' + yuan(sp - inc)} 元` : '';
   $('#e-delta').innerHTML = prev ? `比 ${ymLabel(prev.ym)} ${v - net(prev) >= 0 ? '<span class="up">＋' + yuan(v - net(prev)) + '</span>' : '－' + yuan(net(prev) - v)} 元` : '第一筆紀錄';
 }
 function openSnap(id, isNew) {
   curId = id; const s = cur();
-  $('#e-month').value = s.ym; $('#e-cash').value = fmtIn(s.cash); $('#e-inv').value = fmtIn(s.inv); $('#e-debt').value = fmtIn(s.debt); $('#e-note').value = s.note || '';
+  $('#e-month').value = s.ym; $('#e-cash').value = fmtIn(s.cash); $('#e-inv').value = fmtIn(s.inv); $('#e-debt').value = fmtIn(s.debt); $('#e-salary').value = fmtIn(s.salary); $('#e-side').value = fmtIn(s.side); $('#e-spent').value = fmtIn(s.spent); $('#e-note').value = s.note || '';
   setStatus(isNew ? '沿用上個月數字，改成這個月的' : '已加密儲存');
   show('v-edit'); paintNet();
 }
 function touch(fn) { const s = cur(); if (!s) return; fn(s); s.updated = Date.now(); paintNet(); scheduleSave(); }
-['cash','inv','debt'].forEach(f => {
+['cash','inv','debt','salary','side','spent'].forEach(f => {
   const el = $('#e-' + f);
   el.addEventListener('input', () => touch(s => s[f] = el.value.replace(/[^\d.\-]/g, '')));
   el.addEventListener('blur', () => { const s = cur(); if (s) el.value = fmtIn(s[f]); });
@@ -939,7 +978,7 @@ function renderSim() {
   $('#c-chips').innerHTML = CHIPS.map(v => `<button data-v="${v}">每月少花 ${yuan(v)}</button>`).join('');
   const C = cutTotal();
   if (!(M.income > 0)) { $('#vs').innerHTML = `<p class="hint" style="margin-top:0">到設定填入「每月收入」才能比較。</p>`; $('#sens').innerHTML = ''; return; }
-  const A = M.P, B = plan(M.exp - C, M.income, M.nw);
+  const A = M.P, B = planCut(M, C);
   const row = (k, a, b) => `<div class="k">${k}</div><div class="num">${a}</div><div class="num n2">${b}</div>`;
   const m2 = m => m === null ? '存不到' : m === 0 ? '已達成' : dur(m);
   let gain = '';
@@ -958,9 +997,11 @@ function renderSim() {
     ${ageNow() !== null ? row('達成年齡', A.months === null ? '—' : ageAt(A.months), B.months === null ? '—' : ageAt(B.months)) : ''}
   </div>${gain}${tl}`;
   const steps = [1000, 3000, 5000, 8000, 10000, 15000, 20000].filter(v => v < M.exp);
-  $('#sens').innerHTML = `<table class="sens">${steps.map(v => { const p = plan(M.exp - v, M.income, M.nw); const d = (A.months !== null && p.months !== null) ? A.months - p.months : null; return `<tr><td>每月少花 ${yuan(v)}</td><td class="num">${p.months === null ? '存不到' : dur(p.months)}</td><td class="num">${d === null ? (p.months !== null ? '可以達成' : '—') : '提早 ' + dur(d)}</td></tr>`; }).join('')}</table>
-    <p class="hint">以收入 ${yuan(M.income)}、目前淨資產 ${wan(M.nw)}、實質報酬 ${(M.R * 100).toFixed(1)}% 推算。</p>`;
+  $('#sens').innerHTML = `<table class="sens">${steps.map(v => { const p = planCut(M, v); const d = (A.months !== null && p.months !== null) ? A.months - p.months : null; return `<tr><td>每月少花 ${yuan(v)}</td><td class="num">${p.months === null ? '存不到' : dur(p.months)}</td><td class="num">${d === null ? (p.months !== null ? '可以達成' : '—') : '提早 ' + dur(d)}</td></tr>`; }).join('')}</table>
+    <p class="hint">以${M.A.use ? `近 ${M.A.n} 個月平均收入 ${yuan(M.income)}、花費 ${yuan(M.spend)}` : `收入 ${yuan(M.income)}`}、目前淨資產 ${wan(M.nw)}、實質報酬 ${(M.R * 100).toFixed(1)}% 推算。</p>`;
   $('#c-apply').hidden = C === 0;
+  const ng = data.goals[nextMonth()];
+  $('#c-goal').innerHTML = ng ? `目前 ${ymLabel(nextMonth())}的花費目標：<b>${yuan(ng.exp)}</b>${ng.items && ng.items.length ? '（' + ng.items.map(esc).join('、') + '）' : ''}` : '';
 }
 function addCut(name, amt) {
   if (!(amt > 0)) return toast('填入每月少花的金額');
@@ -977,10 +1018,13 @@ $('#cuts').addEventListener('click', e => {
 });
 $('#c-apply').onclick = async () => {
   const C = cutTotal(), M = model(); if (!C) return;
-  const r = await modal({title:'設為新的月支出？', text:`每月生活花費會從 ${yuan(M.exp)} 改成 ${yuan(M.exp - C)}，首頁的目標和預估會一起更新。\n減少項目的清單會保留，但會全部改成不計入，避免重複扣。`, ok:'設定'});
+  const ym = nextMonth(), goal = M.exp - C;
+  const items = data.cuts.filter(c => c.on).map(c => c.name);
+  const old = data.goals[ym];
+  const r = await modal({title:`設為 ${ymLabel(ym)}的花費目標？`, text:`${ymLabel(ym)}的花費目標：${yuan(goal)}（比現在少 ${yuan(C)}）。\n目前的每月生活花費 ${yuan(M.exp)} 不會改變，首頁會另外顯示這個目標。${old ? `\n會取代原本的目標 ${yuan(old.exp)}。` : ''}\n下個月記錄時填入「實際花費」，就能看到有沒有達成。`, ok:'設為目標'});
   if (r === null) return;
-  data.settings.exp = M.exp - C; data.cuts.forEach(c => c.on = false);
-  scheduleSave(); await flush(); renderSim(); toast('已更新月支出');
+  data.goals[ym] = {exp: goal, items, set: Date.now()};
+  scheduleSave(); await flush(); renderSim(); toast(`已設定 ${mLabel(ym)}花費目標`);
 };
 
 /* ---------- 十件事 ---------- */
@@ -1038,7 +1082,7 @@ const SF = [['s-income','income',false],['s-exp','exp',false],['s-rate','rate',t
 function renderTarget() {
   const st = data.settings, rate = n0(st.rate) / 100;
   const t = rate > 0 ? n0(st.exp) * 12 / rate : 0;
-  $('#s-target').innerHTML = `財務自由目標 <b>${wan(t)}</b>（${yuan(n0(st.exp))} × 12 ÷ ${n0(st.rate)}%）<br>緊急預備金 <b>${wan(n0(st.exp) * n0(st.efm))}</b>（${n0(st.efm)} 個月）<br>每月可存 <b>${yuan(n0(st.income) - n0(st.exp))}</b>（收入 − 花費）`;
+  $('#s-target').innerHTML = `財務自由目標 <b>${wan(t)}</b>（${yuan(n0(st.exp))} × 12 ÷ ${n0(st.rate)}%）<br>緊急預備金 <b>${wan(n0(st.exp) * n0(st.efm))}</b>（${n0(st.efm)} 個月）<br>每月可存 <b>${yuan(n0(st.income) - n0(st.exp))}</b>（收入 − 花費）<br>「每月生活花費」是 FIRE 目標的基準，填長期平均水準，一年用 MOZE 校正一次（排除事業支出，其他全部計入；差不到 10% 就不改）。<br>「每月收入」只在每月紀錄不滿 3 個月時用來推算，之後改用實際平均。`;
 }
 function renderSettings() {
   const st = data.settings;
